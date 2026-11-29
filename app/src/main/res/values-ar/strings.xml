@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مِرسال</string>
+
+    <string name="tab_send">إرسال</string>
+    <string name="tab_receive">استقبال</string>
+    <string name="tab_transfers">النقل</string>
+    <string name="tab_history">السجل</string>
+
+    <string name="send_title">إرسال</string>
+    <string name="send_subtitle">اختر الملفات ثم اختر جهازًا قريبًا. لا حاجة للإنترنت.</string>
+    <string name="pick_files">📄 ملفات</string>
+    <string name="pick_folder">📁 مجلد</string>
+    <string name="pick_app">📦 تطبيق APK</string>
+    <string name="staged_title">جاهز للإرسال</string>
+    <string name="staged_empty">لم تختر شيئًا بعد. الملفات المُشاركة من تطبيقات أخرى (SHAREit والمعرض…) تصل هنا أيضًا.</string>
+    <string name="clear">مسح</string>
+    <string name="peers_title">الأجهزة القريبة</string>
+    <string name="peers_empty">لا أجهزة بعد. افتح مِرسال (أو LocalSend) على الهاتف الآخر على نفس الواي فاي أو الهوت سبوت.</string>
+    <string name="manual_title">اتصال يدوي</string>
+    <string name="hint_ip">عنوان IP للجهاز، مثال 192.168.1.20</string>
+    <string name="hint_code">الكود من 6 أرقام على الجهاز الآخر</string>
+    <string name="send_now">أرسل الآن</string>
+    <string name="need_files">اختر ملفًا واحدًا على الأقل أولًا</string>
+    <string name="need_peer">أدخل الـ IP والكود الظاهر على الجهاز الآخر</string>
+    <string name="code_for_peer_title">كود المستقبِل</string>
+    <string name="code_for_peer_hint">أدخل الكود من 6 أرقام الظاهر على %1$s</string>
+    <string name="apps_title">التطبيقات المثبتة</string>
+    <string name="share_via_other">مشاركة عبر تطبيق آخر</string>
+    <string name="remove">إزالة</string>
+    <string name="peer_mersal">مِرسال</string>
+    <string name="peer_localsend">LocalSend</string>
+    <string name="send_to_peer">إرسال إلى %1$s</string>
+
+    <string name="receive_title">استقبال</string>
+    <string name="receive_subtitle">الأجهزة الأخرى تستطيع الإرسال إليك بهذه البيانات.</string>
+    <string name="your_addresses">عناوينك على هذه الشبكة</string>
+    <string name="no_network">لا شبكة محلية بعد — اتصل بواي فاي أو شغّل الهوت سبوت.</string>
+    <string name="your_code">كود الاستقبال الخاص بك</string>
+    <string name="new_code">كود جديد</string>
+    <string name="web_title">من المتصفح (بدون تطبيق)</string>
+    <string name="web_url_label">العنوان</string>
+    <string name="web_pin_label">الرقم السري</string>
+    <string name="receiving">الاستقبال يعمل</string>
+    <string name="not_receiving">الاستقبال متوقف</string>
+    <string name="toggle_hint">عند التشغيل يستطيع مرسلو مِرسال وLocalSend والمتصفح الوصول إليك.</string>
+    <string name="hotspot_hint">لا يوجد راوتر؟ شغّل هوت سبوت هذا الهاتف ودَع الهاتف الآخر ينضم إليه، ثم استخدم العنوان 192.168.x.x الظاهر بالأعلى. أو انضم أنت لهوت سبوت الهاتف الآخر — الطريقتان تعملان.</string>
+    <string name="incoming_title">ملفات واردة</string>
+    <string name="incoming_body">%1$s يريد أن يرسل إليك:\n%2$s</string>
+    <string name="accept">قبول</string>
+    <string name="reject">رفض</string>
+
+    <string name="transfers_title">النقل</string>
+    <string name="transfers_empty">لا عمليات نقل بعد.</string>
+    <string name="cancel">إلغاء</string>
+    <string name="state_queued">في الانتظار</string>
+    <string name="state_connecting">جارٍ الاتصال…</string>
+    <string name="state_waiting">بانتظار قبول الطرف الآخر…</string>
+    <string name="state_transferring">جارٍ النقل…</string>
+    <string name="state_verifying">جارٍ التحقق من السلامة…</string>
+    <string name="state_completed">اكتمل</string>
+    <string name="state_failed">فشل</string>
+    <string name="state_cancelled">أُلغي</string>
+    <string name="state_rejected">رُفض</string>
+    <string name="sending_label">إرسال إلى</string>
+    <string name="receiving_label">استقبال من</string>
+
+    <string name="history_title">السجل</string>
+    <string name="history_empty">لا شيء هنا بعد.</string>
+    <string name="clear_history">مسح السجل</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="device_name_label">اسم هذا الجهاز</string>
+    <string name="save">حفظ</string>
+    <string name="receive_folder_label">مجلد الملفات المستلمة (اختياري)</string>
+    <string name="pick_folder_btn">اختيار مجلد</string>
+    <string name="folder_not_set">غير مضبوط — الملفات تذهب إلى Download/Mersal</string>
+    <string name="share_web_btn">وضع ملف مستلم على صفحة الويب</string>
+    <string name="share_web_done">أصبح متاحًا على صفحة الويب للتنزيل</string>
+    <string name="about_title">عن مِرسال</string>
+    <string name="about_text">مِرسال يرسل ويستقبل الملفات محليًا — بدون إنترنت، بدون إعلانات، بدون حسابات. يتكلم بروتوكوله السريع الخاص مع الاستئناف والتحقق بـ SHA-256، ويعمل مع تطبيقات LocalSend (وضع HTTP)، ويستقبل من أي متصفح، ويتبادل الملفات مع كل التطبيقات عبر قائمة مشاركة أندرويد.</string>
+    <string name="version_label">الإصدار 1.0.0</string>
+    <string name="dir_send">أُرسل</string>
+    <string name="dir_receive">استُلم</string>
+
+    <string name="notif_channel">عمليات النقل</string>
+    <string name="notif_receiving">الاستقبال يعمل · كودك هو %1$s</string>
+    <string name="notif_idle">مِرسال جاهز</string>
+    <string name="notif_sending">جارٍ الإرسال إلى %1$s</string>
+    <string name="notif_receiving_file">جارٍ الاستقبال من %1$s</string>
+    <string name="error_share_no_app">لا يوجد تطبيق يستقبل هذه المشاركة</string>
+</resources>

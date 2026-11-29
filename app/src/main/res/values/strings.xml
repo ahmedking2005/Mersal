@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mersal</string>
+
+    <string name="tab_send">Send</string>
+    <string name="tab_receive">Receive</string>
+    <string name="tab_transfers">Transfers</string>
+    <string name="tab_history">History</string>
+
+    <string name="send_title">Send</string>
+    <string name="send_subtitle">Pick files, then choose a nearby device. No internet needed.</string>
+    <string name="pick_files">📄 Files</string>
+    <string name="pick_folder">📁 Folder</string>
+    <string name="pick_app">📦 App APK</string>
+    <string name="staged_title">Ready to send</string>
+    <string name="staged_empty">Nothing picked yet. Files shared from other apps (SHAREit, gallery…) also land here.</string>
+    <string name="clear">Clear</string>
+    <string name="peers_title">Nearby devices</string>
+    <string name="peers_empty">No devices yet. Open Mersal (or LocalSend) on the other phone, on the same Wi-Fi or hotspot.</string>
+    <string name="manual_title">Connect manually</string>
+    <string name="hint_ip">Device IP, e.g. 192.168.1.20</string>
+    <string name="hint_code">6-digit code on the other device</string>
+    <string name="send_now">Send now</string>
+    <string name="need_files">Pick at least one file first</string>
+    <string name="need_peer">Enter the IP and the code shown on the other device</string>
+    <string name="code_for_peer_title">Receiver code</string>
+    <string name="code_for_peer_hint">Enter the 6-digit code shown on %1$s</string>
+    <string name="apps_title">Installed apps</string>
+    <string name="share_via_other">Share via another app</string>
+    <string name="remove">Remove</string>
+    <string name="peer_mersal">Mersal</string>
+    <string name="peer_localsend">LocalSend</string>
+    <string name="send_to_peer">Send to %1$s</string>
+
+    <string name="receive_title">Receive</string>
+    <string name="receive_subtitle">Other devices can send to you with these details.</string>
+    <string name="your_addresses">Your addresses on this network</string>
+    <string name="no_network">No local network yet — join a Wi-Fi network or turn on your hotspot.</string>
+    <string name="your_code">Your receive code</string>
+    <string name="new_code">New code</string>
+    <string name="web_title">From a browser (no app needed)</string>
+    <string name="web_url_label">Address</string>
+    <string name="web_pin_label">PIN</string>
+    <string name="receiving">Receiving is ON</string>
+    <string name="not_receiving">Receiving is OFF</string>
+    <string name="toggle_hint">When on, Mersal, LocalSend and browser senders can reach you.</string>
+    <string name="hotspot_hint">No router? Turn on this phone\'s hotspot, let the other phone join it, then use the 192.168.x.x address shown above. Or join the other phone\'s hotspot instead — either way works.</string>
+    <string name="incoming_title">Incoming files</string>
+    <string name="incoming_body">%1$s wants to send you:\n%2$s</string>
+    <string name="accept">Accept</string>
+    <string name="reject">Reject</string>
+
+    <string name="transfers_title">Transfers</string>
+    <string name="transfers_empty">No transfers yet.</string>
+    <string name="cancel">Cancel</string>
+    <string name="state_queued">Queued</string>
+    <string name="state_connecting">Connecting…</string>
+    <string name="state_waiting">Waiting for the other side to accept…</string>
+    <string name="state_transferring">Transferring…</string>
+    <string name="state_verifying">Verifying integrity…</string>
+    <string name="state_completed">Completed</string>
+    <string name="state_failed">Failed</string>
+    <string name="state_cancelled">Cancelled</string>
+    <string name="state_rejected">Rejected</string>
+    <string name="sending_label">Sending to</string>
+    <string name="receiving_label">Receiving from</string>
+
+    <string name="history_title">History</string>
+    <string name="history_empty">Nothing here yet.</string>
+    <string name="clear_history">Clear history</string>
+    <string name="settings_title">Settings</string>
+    <string name="device_name_label">This device\'s name</string>
+    <string name="save">Save</string>
+    <string name="receive_folder_label">Received files folder (optional)</string>
+    <string name="pick_folder_btn">Choose folder</string>
+    <string name="folder_not_set">Not set — files go to Download/Mersal</string>
+    <string name="share_web_btn">Put a received file on the web page</string>
+    <string name="share_web_done">Available on the web page for download</string>
+    <string name="about_title">About Mersal</string>
+    <string name="about_text">Mersal sends and receives files locally — no internet, no ads, no accounts. It speaks its own fast protocol with resume + SHA-256 verification, works with LocalSend apps (HTTP mode), accepts files from any browser, and exchanges files with every other app through Android\'s share sheet.</string>
+    <string name="version_label">Version 1.0.0</string>
+    <string name="dir_send">Sent</string>
+    <string name="dir_receive">Received</string>
+
+    <string name="notif_channel">Transfers</string>
+    <string name="notif_receiving">Receiving is on · your code is %1$s</string>
+    <string name="notif_idle">Mersal is ready</string>
+    <string name="notif_sending">Sending to %1$s</string>
+    <string name="notif_receiving_file">Receiving from %1$s</string>
+    <string name="error_share_no_app">No app can receive this share</string>
+</resources>

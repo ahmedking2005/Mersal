@@ -1,0 +1,14 @@
+*.iml
+.gradle/
+.gradle-user-home/
+local.properties
+/build/
+/app/build/
+keystore.properties
+*.keystore
+*.jks
+secrets*.txt
+keystore.enc.b64
+signing/
+Mersal-v1.0.0.apk
+build-verify/
