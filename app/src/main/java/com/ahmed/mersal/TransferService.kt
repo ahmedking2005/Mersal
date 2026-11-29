@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import com.ahmed.mersal.core.Sanitize
@@ -25,7 +26,14 @@ class TransferService : Service() {
         super.onCreate()
         AppCore.init(this)
         createChannel()
-        startForeground(NOTIF_ID, buildNotification())
+        // API 34+ (targetSdk 35): startForeground MUST carry the service type
+        // declared in the manifest, or the process dies with
+        // MissingForegroundServiceTypeException at launch (v1.0.0 crash).
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIF_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            startForeground(NOTIF_ID, buildNotification())
+        }
         if (AppCore.receivingEnabled) AppCore.startEngines()
         startUpdater()
     }

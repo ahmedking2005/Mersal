@@ -87,3 +87,47 @@ Implemented: DTOs matching the public LocalSend v2 API shapes; server endpoints 
 ## Files
 
 Source: `~/workspace/mersal-app/` (app/, build.gradle.kts, settings.gradle.kts, gradle.properties, run-local-build.sh, workflow-ready/build-apk.yml, README.md) · APK: `~/workspace/mersal-app/Mersal-v1.0.0.apk` · Signing (git-excluded): `~/workspace/mersal-app/signing/` · Next step (with Ahmed present): create the empty GitHub repo via web UI, add the 4 secrets from `signing/ci-secrets-for-github.txt`, paste the workflow, upload source in grouped batches, publish Release v1.0.0 with this APK.
+
+---
+
+# v1.0.1 — launch-crash fix (2026-11-29)
+
+**Result: BUILD SUCCESSFUL — tests 36/36 — final signed APK at `~/workspace/mersal-app/Mersal-v1.0.1.apk`.** Local work only; GitHub upload/release is the parent step with Ahmed present.
+
+## The crash (evidence)
+
+Ahmed's screen recording (Infinix, Android 14): tap the Mersal icon → system splash (icon on black) for ~1s → straight back to the launcher, on **every** launch. No UI ever renders, no crash dialog. The installed file was the exact GitHub-release APK (1,836,748 bytes, identity-verified), so packaging/install corruption was excluded first — this was a code-path death at startup.
+
+## Root cause (confirmed in source before fixing)
+
+`TransferService` was declared in the manifest with **no `android:foregroundServiceType`**, no `FOREGROUND_SERVICE_DATA_SYNC` permission existed, and `TransferService.onCreate` called the 2-arg `startForeground(NOTIF_ID, notification)`. With targetSdk 35 on Android 14+, `startForeground` without a declared+passed type throws **`MissingForegroundServiceTypeException`**, killing the whole process. The trigger is on the launch path itself: `MainActivity.onCreate` ends with `AppCore.startService()` because receiving is ON by default (`receiving_enabled` defaults to true). Same class of bug as the Miftah bottom-nav crash: a platform hard rule that unit tests cannot execute — v1.0.0 shipped with 34/34 tests green and still died in the first second.
+
+## Launch-path audit (whole path re-checked for the same class — API 34/35 runtime killers)
+
+- **FGS rules** — the missing type was the ONLY violation: `startForegroundService` is called only from foreground contexts (MainActivity.onCreate, the receive toggle, UI send actions); the service calls `startForeground` immediately in its own `onCreate` (inside the ~5s window); notification channel is created first; small icon exists; this is the app's only service.
+- **Runtime permissions** — `POST_NOTIFICATIONS` is requested only on API 33+, wrapped in try/catch; no other runtime permission is requested on the launch path (file access is SAF-only, discovery permissions are install-time declarations).
+- **Exported components (API 31+ rule)** — MainActivity `exported=true` (launcher), ShareReceiverActivity `exported=true` (SEND/SEND_MULTIPLE filters), TransferService `exported=false`, FileProvider `exported=false` — all explicit, all compliant.
+- **Receivers** — the app registers no BroadcastReceiver at all → no `RECEIVER_EXPORTED` exposure.
+- **PendingIntent** — already uses `FLAG_IMMUTABLE`. **Typed `getParcelableExtra` overloads** in ShareReceiverActivity are API-33-guarded with deprecated fallbacks (and are not on the launch path anyway).
+- Nothing else was changed: the audit found no second killer, and no speculative fixes were applied.
+
+## The fix (3 changes + 1 guard)
+
+1. `AndroidManifest.xml` — `<service .TransferService>` gained `android:foregroundServiceType="dataSync"`; added `<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />`.
+2. `TransferService.onCreate` — on API 29+ calls `startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)`; the 2-arg call is kept below 29.
+3. `app/build.gradle.kts` — versionCode 1 → **2**, versionName "1.0.0" → **"1.0.1"**.
+4. **Regression guard** — new `ManifestGuardTest` (2 tests) statically reads `src/main/AndroidManifest.xml` and asserts the service declares `foregroundServiceType="dataSync"` and the manifest declares the DATA_SYNC permission. If either is ever removed, the test suite fails before an APK ships.
+
+## Build & verification
+
+- `bash run-local-build.sh` (project path, proxy/CA workarounds baked in): first run failed only on a Kotlin compile error inside the new test itself (elvis/`fail()` typing) — rewritten plainly, second run **BUILD SUCCESSFUL in 1m 41s**.
+- **Tests: 36/36 passing** (34 v1.0.0 tests + 2 ManifestGuard), 0 failures/errors/skipped, per the JUnit XML reports.
+- Repackaged with the exact v1.0.0 XOS recipe: AGP `app-release.apk` → `zipalign -p 4096` (pre-sign check OK) → manual `apksigner sign` with the SAME fixed keystore (`signing/mersal.keystore`, CN=Mersal), v1+v2+v3 enabled.
+- Verified FROM THE FINAL APK: applicationId `com.ahmed.mersal`, **versionName 1.0.1 / versionCode 2**, minSdk 26 / targetSdk 35; signer cert SHA-256 `7C:EE:E5:89:6C:E8:96:F1:A4:AC:98:23:25:62:D8:D6:69:31:EF:19:29:1B:78:7F:7D:B1:B6:07:90:9E:E1:95` — **identical to v1.0.0**, so it installs over v1.0.0; signature profile v2=true, v3=true, v1=false (same reference profile as v1.0.0, per checklist rule — not chased); `aapt dump xmltree` on the final APK shows `android:foregroundServiceType=(0x1)` (= dataSync) on TransferService and the APK's permission list includes `FOREGROUND_SERVICE_DATA_SYNC`; `zipalign -c 4` OK; `unzip -t` clean.
+- **Final APK: `Mersal-v1.0.1.apk` — 1,836,748 bytes** (same byte count as v1.0.0 by packaging coincidence — the SHA differs, badging verified), **file SHA-256 `a3b0fa10320936d0cf487b719d7f23088cbdbe7d5fe99c30725663f0b7fc5f03`**.
+
+## Checklist update
+
+The incident was appended to `~/workspace/custom-skills/github_android_apk_builds/APK-ERROR-CHECKLIST.md` §(ز) as a rule + incident + date (Mersal v1.0.0, 2026-11-29), per the checklist's own living-document rule.
+
+**On-device verdict is Ahmed's step**: install v1.0.1 over v1.0.0 and confirm the app opens to the Send screen and the receiving notification appears.

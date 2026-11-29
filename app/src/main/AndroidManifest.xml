@@ -14,6 +14,8 @@
         android:name="android.permission.ACCESS_FINE_LOCATION"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Required on API 34+ for a dataSync foreground service (v1.0.1 crash fix). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Listing user-installed apps to share their APKs (user-visible, user-initiated). -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
@@ -58,7 +60,8 @@
 
         <service
             android:name=".TransferService"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
