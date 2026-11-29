@@ -48,4 +48,21 @@ class ManifestGuardTest {
             xml.contains("android.permission.FOREGROUND_SERVICE_DATA_SYNC")
         )
     }
+
+    @Test
+    fun manifestDeclaresCameraForQrScanner() {
+        val xml = manifestText()
+        assertTrue(
+            "CAMERA permission is required for the QR scanner screen",
+            xml.contains("android.permission.CAMERA")
+        )
+        assertTrue(
+            "The camera must stay optional (android:required=\"false\") so camera-less devices can install",
+            xml.contains("android.hardware.camera") && xml.contains("android:required=\"false\"")
+        )
+        assertTrue(
+            "QrScannerActivity must be declared or the Send-page scan button cannot open it",
+            xml.contains(".ui.QrScannerActivity")
+        )
+    }
 }

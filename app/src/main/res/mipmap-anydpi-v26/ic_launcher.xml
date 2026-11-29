@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon (v1.0.2): AI-generated glass paper-plane artwork.
+     Foreground = the full-bleed artwork bitmap (drawable-nodpi, 432x432);
+     background = the artwork's own dark navy (#070B16) so any letterboxing
+     at the edges blends into the artwork instead of showing a foreign color. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <foreground android:drawable="@drawable/ic_launcher_art" />
 </adaptive-icon>

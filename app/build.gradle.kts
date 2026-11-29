@@ -20,8 +20,8 @@ android {
         applicationId = "com.ahmed.mersal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
     }
 
     signingConfigs {
@@ -61,5 +61,8 @@ dependencies {
     // the transfer engines are hand-written on java.net sockets so the whole
     // protocol surface is auditable and unit-testable.
     implementation("androidx.core:core:1.16.0")
+    // ZXing core (v1.0.2): QR generation + decoding (camera frames, gallery
+    // images) — pure-Java library, no Android-specific modules, no ads/analytics.
+    implementation("com.google.zxing:core:3.5.3")
     testImplementation("junit:junit:4.13.2")
 }

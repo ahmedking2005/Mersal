@@ -31,6 +31,14 @@
     <string name="peer_mersal">Mersal</string>
     <string name="peer_localsend">LocalSend</string>
     <string name="send_to_peer">Send to %1$s</string>
+    <string name="qr_scan_btn">📷 Scan QR</string>
+    <string name="qr_scanned_peer">Scanned %1$s — pick the files to send to it.</string>
+    <string name="qr_scanned_card_title">Scanned device</string>
+    <string name="qr_foreign_title">QR content</string>
+    <string name="qr_copy">Copy</string>
+    <string name="qr_copied">Copied to clipboard</string>
+    <string name="qr_open">Open link</string>
+    <string name="qr_close">Close</string>
 
     <string name="receive_title">Receive</string>
     <string name="receive_subtitle">Other devices can send to you with these details.</string>
@@ -43,6 +51,11 @@
     <string name="web_pin_label">PIN</string>
     <string name="receiving">Receiving is ON</string>
     <string name="not_receiving">Receiving is OFF</string>
+    <string name="stop_service_btn">Stop receiving &amp; service</string>
+    <string name="qr_connect_title">Connect with a Mersal QR</string>
+    <string name="qr_connect_hint">Let the other phone scan this inside Mersal — it connects instantly, no typing.</string>
+    <string name="qr_web_title">Web page QR (no app needed)</string>
+    <string name="qr_web_hint">Scan with any camera app to open the browser page — the PIN is inside the code.</string>
     <string name="toggle_hint">When on, Mersal, LocalSend and browser senders can reach you.</string>
     <string name="hotspot_hint">No router? Turn on this phone\'s hotspot, let the other phone join it, then use the 192.168.x.x address shown above. Or join the other phone\'s hotspot instead — either way works.</string>
     <string name="incoming_title">Incoming files</string>
@@ -53,6 +66,7 @@
     <string name="transfers_title">Transfers</string>
     <string name="transfers_empty">No transfers yet.</string>
     <string name="cancel">Cancel</string>
+    <string name="stop_all">Stop all</string>
     <string name="state_queued">Queued</string>
     <string name="state_connecting">Connecting…</string>
     <string name="state_waiting">Waiting for the other side to accept…</string>
@@ -78,11 +92,19 @@
     <string name="share_web_done">Available on the web page for download</string>
     <string name="about_title">About Mersal</string>
     <string name="about_text">Mersal sends and receives files locally — no internet, no ads, no accounts. It speaks its own fast protocol with resume + SHA-256 verification, works with LocalSend apps (HTTP mode), accepts files from any browser, and exchanges files with every other app through Android\'s share sheet.</string>
-    <string name="version_label">Version 1.0.0</string>
+    <string name="version_label">Version 1.0.2</string>
     <string name="dir_send">Sent</string>
     <string name="dir_receive">Received</string>
 
+    <string name="scanner_title">Scan QR</string>
+    <string name="scanner_hint">Point the camera at the Mersal QR shown on the other phone.</string>
+    <string name="scanner_gallery">🖼 Gallery</string>
+    <string name="qr_perm_denied">Camera permission denied — QR scanning is off. Manual connect still works.</string>
+    <string name="qr_no_camera">No usable camera was found on this device.</string>
+    <string name="qr_not_found">No QR code found in that image.</string>
+
     <string name="notif_channel">Transfers</string>
+    <string name="notif_stop">Stop</string>
     <string name="notif_receiving">Receiving is on · your code is %1$s</string>
     <string name="notif_idle">Mersal is ready</string>
     <string name="notif_sending">Sending to %1$s</string>

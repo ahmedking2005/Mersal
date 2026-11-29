@@ -31,6 +31,14 @@
     <string name="peer_mersal">مِرسال</string>
     <string name="peer_localsend">LocalSend</string>
     <string name="send_to_peer">إرسال إلى %1$s</string>
+    <string name="qr_scan_btn">📷 مسح QR</string>
+    <string name="qr_scanned_peer">تم مسح %1$s — اختر الملفات لإرسالها إليه.</string>
+    <string name="qr_scanned_card_title">جهاز تم مسحه</string>
+    <string name="qr_foreign_title">محتوى الرمز</string>
+    <string name="qr_copy">نسخ</string>
+    <string name="qr_copied">نُسخ إلى الحافظة</string>
+    <string name="qr_open">فتح الرابط</string>
+    <string name="qr_close">إغلاق</string>
 
     <string name="receive_title">استقبال</string>
     <string name="receive_subtitle">الأجهزة الأخرى تستطيع الإرسال إليك بهذه البيانات.</string>
@@ -43,6 +51,11 @@
     <string name="web_pin_label">الرقم السري</string>
     <string name="receiving">الاستقبال يعمل</string>
     <string name="not_receiving">الاستقبال متوقف</string>
+    <string name="stop_service_btn">إيقاف الاستقبال والخدمة</string>
+    <string name="qr_connect_title">الاتصال برمز مِرسال</string>
+    <string name="qr_connect_hint">دَع الهاتف الآخر يمسح هذا داخل مِرسال — يتصل فورًا بدون كتابة أي شيء.</string>
+    <string name="qr_web_title">رمز صفحة الويب (بدون تطبيق)</string>
+    <string name="qr_web_hint">امسحه بأي تطبيق كاميرا لفتح صفحة المتصفح — الرقم السري مضمّن داخل الرمز.</string>
     <string name="toggle_hint">عند التشغيل يستطيع مرسلو مِرسال وLocalSend والمتصفح الوصول إليك.</string>
     <string name="hotspot_hint">لا يوجد راوتر؟ شغّل هوت سبوت هذا الهاتف ودَع الهاتف الآخر ينضم إليه، ثم استخدم العنوان 192.168.x.x الظاهر بالأعلى. أو انضم أنت لهوت سبوت الهاتف الآخر — الطريقتان تعملان.</string>
     <string name="incoming_title">ملفات واردة</string>
@@ -53,6 +66,7 @@
     <string name="transfers_title">النقل</string>
     <string name="transfers_empty">لا عمليات نقل بعد.</string>
     <string name="cancel">إلغاء</string>
+    <string name="stop_all">إيقاف الكل</string>
     <string name="state_queued">في الانتظار</string>
     <string name="state_connecting">جارٍ الاتصال…</string>
     <string name="state_waiting">بانتظار قبول الطرف الآخر…</string>
@@ -78,11 +92,19 @@
     <string name="share_web_done">أصبح متاحًا على صفحة الويب للتنزيل</string>
     <string name="about_title">عن مِرسال</string>
     <string name="about_text">مِرسال يرسل ويستقبل الملفات محليًا — بدون إنترنت، بدون إعلانات، بدون حسابات. يتكلم بروتوكوله السريع الخاص مع الاستئناف والتحقق بـ SHA-256، ويعمل مع تطبيقات LocalSend (وضع HTTP)، ويستقبل من أي متصفح، ويتبادل الملفات مع كل التطبيقات عبر قائمة مشاركة أندرويد.</string>
-    <string name="version_label">الإصدار 1.0.0</string>
+    <string name="version_label">الإصدار 1.0.2</string>
     <string name="dir_send">أُرسل</string>
     <string name="dir_receive">استُلم</string>
 
+    <string name="scanner_title">مسح رمز QR</string>
+    <string name="scanner_hint">وجّه الكاميرا نحو رمز مِرسال الظاهر على الهاتف الآخر.</string>
+    <string name="scanner_gallery">🖼 المعرض</string>
+    <string name="qr_perm_denied">رُفض إذن الكاميرا — مسح QR متوقف. الاتصال اليدوي ما زال يعمل.</string>
+    <string name="qr_no_camera">لم تُعثر على كاميرا صالحة على هذا الجهاز.</string>
+    <string name="qr_not_found">لم يُعثر على رمز QR في هذه الصورة.</string>
+
     <string name="notif_channel">عمليات النقل</string>
+    <string name="notif_stop">إيقاف</string>
     <string name="notif_receiving">الاستقبال يعمل · كودك هو %1$s</string>
     <string name="notif_idle">مِرسال جاهز</string>
     <string name="notif_sending">جارٍ الإرسال إلى %1$s</string>

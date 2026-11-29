@@ -19,6 +19,12 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Listing user-installed apps to share their APKs (user-visible, user-initiated). -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- QR scanning only: requested at runtime the moment the scanner opens,
+         never at app launch. The camera itself is NOT required to install. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
         android:allowBackup="false"
@@ -57,6 +63,13 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+
+        <!-- QR scanner (pushed from the Send page; not a launcher entry). -->
+        <activity
+            android:name=".ui.QrScannerActivity"
+            android:exported="false"
+            android:label="@string/scanner_title"
+            android:configChanges="orientation|screenSize|uiMode|locale|layoutDirection" />
 
         <service
             android:name=".TransferService"

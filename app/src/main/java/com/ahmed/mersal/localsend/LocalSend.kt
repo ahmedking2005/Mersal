@@ -241,15 +241,25 @@ class LocalSendServer(
                 part.parentFile?.mkdirs()
                 val task = sessionTasks[session.id]
                 var written = 0L
+                var cancelled = false
                 FileOutputStream(part).use { out ->
                     val buf = ByteArray(64 * 1024)
                     while (true) {
+                        // Receive-side cancel (UI cancel / Stop-all) mid-file:
+                        // stop reading, keep the partial .part, never publish.
+                        if (task != null && task.cancelRequested) { cancelled = true; break }
                         val n = req.body.read(buf)
                         if (n < 0) break
                         out.write(buf, 0, n)
                         written += n
                         if (task != null) task.doneBytes += n
                     }
+                }
+                if (cancelled && task != null) {
+                    task.moveTo(TransferState.CANCELLED)
+                    res.status = 409
+                    res.sendText("{\"message\":\"cancelled\"}")
+                    return
                 }
                 sessions.markReceived(session.id, dto.id)
                 val saved = try { sink.publish(safeName, part) } catch (e: Exception) { "" }
@@ -265,7 +275,7 @@ class LocalSendServer(
             }
             req.method == "POST" && req.path == "${LocalSend.BASE}/cancel" -> {
                 sessions.cancel(req.query["sessionId"])
-                sessionTasks.remove(req.query["sessionId"])
+                sessionTasks.remove(req.query["sessionId"])?.moveTo(TransferState.CANCELLED)
                 res.sendText("{}")
             }
             else -> { res.status = 404; res.sendText("{\"message\":\"not found\"}") }

@@ -228,6 +228,9 @@ class TransferServer(
             val partFiles = HashMap<String, File>()
             var loop = true
             while (loop) {
+                // Receive-side cancel (UI cancel / Stop-all): checked between
+                // files; the in-file check lives in the file_start progress hook.
+                if (t.cancelRequested) { t.moveTo(TransferState.CANCELLED); loop = false; break }
                 val m = ch.receive() ?: throw IllegalStateException("eof")
                 when (m.str("type")) {
                     "cancel" -> { t.moveTo(TransferState.CANCELLED); loop = false }
@@ -253,7 +256,13 @@ class TransferServer(
                                 override fun write(b: Int) { raf.write(b) }
                                 override fun write(b: ByteArray, off: Int, len: Int) { raf.write(b, off, len) }
                             }
-                            ch.readExactly(length, out) { n -> t.doneBytes += n }
+                            ch.readExactly(length, out) { n ->
+                                t.doneBytes += n
+                                // Mid-file receive cancel: abort the stream now.
+                                // The partial .part stays on disk for later resume;
+                                // the catch below turns this into CANCELLED.
+                                if (t.cancelRequested) throw IllegalStateException("cancelled")
+                            }
                         }
                     }
                     "finish" -> {
@@ -296,8 +305,15 @@ class TransferServer(
         } catch (e: Exception) {
             val t = task
             if (t != null && !t.state.isTerminal()) {
-                t.error = e.message ?: e.javaClass.simpleName
-                t.moveTo(TransferState.FAILED)
+                if (t.cancelRequested) {
+                    // Aborted by the local user (see the file_start progress hook):
+                    // CANCELLED, not FAILED. The socket close in finally ends the
+                    // sender's stream; its partial data remains our .part file.
+                    t.moveTo(TransferState.CANCELLED)
+                } else {
+                    t.error = e.message ?: e.javaClass.simpleName
+                    t.moveTo(TransferState.FAILED)
+                }
             }
         } finally {
             try { socket.close() } catch (e: Exception) {}

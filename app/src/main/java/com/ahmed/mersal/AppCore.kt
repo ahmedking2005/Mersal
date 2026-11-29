@@ -7,6 +7,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.provider.OpenableColumns
 import com.ahmed.mersal.core.Protocol
+import com.ahmed.mersal.core.QrPayload
 import com.ahmed.mersal.core.Sanitize
 import com.ahmed.mersal.core.TransferTask
 import com.ahmed.mersal.data.HistoryEntry
@@ -94,6 +95,9 @@ object AppCore {
     val tasks = CopyOnWriteArrayList<TransferTask>()
     val staged = CopyOnWriteArrayList<OutgoingSource>()
     @Volatile var pendingApproval: PendingApproval? = null
+
+    /** A Mersal peer captured by QR scan (Send page), waiting for files to be staged. */
+    @Volatile var scannedPeer: QrPayload.Connect? = null
     @Volatile var enginesRunning = false
 
     private var transferServer: TransferServer? = null

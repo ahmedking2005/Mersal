@@ -39,14 +39,35 @@ class TransferService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            // Explicit user STOP (notification action): full stop — receiving off
+            // (so the next app launch does not restart the service), engines down,
+            // foreground notification REMOVED, service ends.
+            AppCore.receivingEnabled = false
+            updaterRunning = false
+            AppCore.stopEngines()
+            removeForegroundNotification()
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (AppCore.receivingEnabled && !AppCore.enginesRunning) AppCore.startEngines()
         return START_STICKY
     }
 
     override fun onDestroy() {
         updaterRunning = false
+        // However the service dies (stopService from the UI toggle, system, …),
+        // its foreground notification must not linger after it.
+        removeForegroundNotification()
         AppCore.stopEngines()
         super.onDestroy()
+    }
+
+    private fun removeForegroundNotification() {
+        try {
+            if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE)
+            else @Suppress("DEPRECATION") stopForeground(true)
+        } catch (e: Exception) {}
     }
 
     private fun startUpdater() {
@@ -86,6 +107,14 @@ class TransferService : Service() {
                 .setContentText("${t.currentFile} · ${t.percent()}% · ${Sanitize.formatSize(t.doneBytes)} / ${Sanitize.formatSize(t.totalBytes)}")
                 .setProgress(100, t.percent(), false)
         }
+        // STOP action — always present (idle or mid-transfer): one tap fully
+        // stops receiving + the service and removes this notification.
+        val stopPending = PendingIntent.getService(
+            this, 1, Intent(this, TransferService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val stopIcon = android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_stat_mersal)
+        builder.addAction(Notification.Action.Builder(stopIcon, getString(R.string.notif_stop), stopPending).build())
         return builder.build()
     }
 
@@ -100,5 +129,6 @@ class TransferService : Service() {
     companion object {
         const val CHANNEL_ID = "mersal_transfers"
         const val NOTIF_ID = 53315
+        const val ACTION_STOP = "com.ahmed.mersal.action.STOP"
     }
 }

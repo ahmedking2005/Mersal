@@ -2,6 +2,8 @@ package com.ahmed.mersal.ui
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Typeface
@@ -16,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -27,6 +30,8 @@ import com.ahmed.mersal.AppCore
 import com.ahmed.mersal.PendingApproval
 import com.ahmed.mersal.R
 import com.ahmed.mersal.UriSource
+import com.ahmed.mersal.core.Protocol
+import com.ahmed.mersal.core.QrPayload
 import com.ahmed.mersal.core.Sanitize
 import com.ahmed.mersal.core.TransferState
 import com.ahmed.mersal.core.TransferTask
@@ -48,7 +53,10 @@ class MainActivity : Activity() {
 
     // dynamic containers (refilled by the refresh loop)
     private var stagedContainer: LinearLayout? = null
+    private var scannedContainer: LinearLayout? = null
     private var peersContainer: LinearLayout? = null
+    private var connectQrImage: ImageView? = null
+    private var webQrImage: ImageView? = null
     private var tasksContainer: LinearLayout? = null
     private var historyContainer: LinearLayout? = null
     private var folderLabel: TextView? = null
@@ -124,7 +132,8 @@ class MainActivity : Activity() {
 
     private fun showTab(index: Int) {
         currentTab = index
-        stagedContainer = null; peersContainer = null; tasksContainer = null; historyContainer = null
+        stagedContainer = null; scannedContainer = null; peersContainer = null; tasksContainer = null; historyContainer = null
+        connectQrImage = null; webQrImage = null
         for ((i, tv) in tabLabels.withIndex()) {
             if (i == index) {
                 tv.setTextColor(Glass.accent())
@@ -174,7 +183,16 @@ class MainActivity : Activity() {
         pickRow.addView(Glass.capsuleButton(this, getString(R.string.pick_folder)) { pickFolder(REQ_PICK_FOLDER) })
         pickRow.addView(Glass.capsuleButton(this, getString(R.string.pick_app)) { pickApp() })
         pickCard.addView(pickRow)
+        val scanRow = Glass.row(this)
+        scanRow.addView(Glass.capsuleButton(this, getString(R.string.qr_scan_btn)) {
+            startActivityForResult(Intent(this, QrScannerActivity::class.java), REQ_QR_SCAN)
+        })
+        pickCard.addView(scanRow)
         col.addView(pickCard)
+
+        val scannedHolder = LinearLayout(this); scannedHolder.orientation = LinearLayout.VERTICAL
+        scannedContainer = scannedHolder
+        col.addView(scannedHolder)
 
         val stagedCard = Glass.card(this)
         val stagedHead = Glass.row(this)
@@ -218,6 +236,41 @@ class MainActivity : Activity() {
         col.addView(manualCard)
         col.addView(Glass.spacer(this, 10))
         return scrollPage(col)
+    }
+
+    // ---------------- QR plates (Receive page) ----------------
+    private fun qrImageView(): ImageView {
+        val iv = ImageView(this)
+        val size = Glass.dp(this, 200)
+        iv.layoutParams = LinearLayout.LayoutParams(size, size)
+        iv.scaleType = ImageView.ScaleType.FIT_CENTER
+        return iv
+    }
+
+    /** White rounded plate behind a QR — the code itself stays pure black-on-white for scannability. */
+    private fun qrPlate(image: ImageView): LinearLayout {
+        val plate = LinearLayout(this)
+        plate.orientation = LinearLayout.VERTICAL
+        plate.gravity = Gravity.CENTER
+        plate.setBackgroundResource(R.drawable.qr_white)
+        plate.setPadding(Glass.dp(this, 12), Glass.dp(this, 12), Glass.dp(this, 12), Glass.dp(this, 12))
+        val lp = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        lp.gravity = Gravity.CENTER_HORIZONTAL
+        lp.setMargins(0, Glass.dp(this, 8), 0, Glass.dp(this, 8))
+        plate.layoutParams = lp
+        plate.addView(image)
+        return plate
+    }
+
+    /** (Re)generates both Receive-page QRs from the current IP / code / PIN. */
+    private fun refreshQrImages(ips: List<String>) {
+        val ip = ips.firstOrNull() ?: return
+        val payload = QrPayload.encode(listOf(ip), Protocol.PORT, AppCore.receiveCode, AppCore.deviceName)
+        connectQrImage?.setImageBitmap(QrRender.bitmap(payload, 560))
+        val webUrl = "http://$ip:${WebShareServer.PORT}/?pin=${AppCore.webPin}"
+        webQrImage?.setImageBitmap(QrRender.bitmap(webUrl, 560))
     }
 
     private fun glassInput(hint: String, numeric: Boolean): EditText {
@@ -266,6 +319,15 @@ class MainActivity : Activity() {
         row.addView(sw)
         toggleCard.addView(row)
         toggleCard.addView(Glass.label(this, getString(R.string.toggle_hint), 13f, secondary = true))
+        // Full STOP (Ahmed's v1.0.2 request): kills receiving + the foreground
+        // service + its notification in one tap, and receiving stays off across
+        // app restarts until the user turns it back on.
+        toggleCard.addView(Glass.primaryButton(this, getString(R.string.stop_service_btn)) {
+            AppCore.receivingEnabled = false
+            try { stopService(android.content.Intent(this, com.ahmed.mersal.TransferService::class.java)) } catch (e: Exception) {}
+            AppCore.stopEngines()
+            showTab(1)
+        })
         col.addView(toggleCard)
 
         val infoCard = Glass.card(this)
@@ -285,8 +347,22 @@ class MainActivity : Activity() {
         infoCard.addView(Glass.capsuleButton(this, getString(R.string.new_code)) {
             AppCore.regenerateCode()
             codeLabel.text = AppCore.receiveCode
+            refreshQrImages(ips)
         })
         col.addView(infoCard)
+
+        val qrCard = Glass.card(this)
+        qrCard.addView(Glass.label(this, getString(R.string.qr_connect_title), 16f, bold = true))
+        connectQrImage = qrImageView()
+        qrCard.addView(qrPlate(connectQrImage!!))
+        qrCard.addView(Glass.label(this, getString(R.string.qr_connect_hint), 13f, secondary = true))
+        qrCard.addView(Glass.spacer(this, 12))
+        qrCard.addView(Glass.label(this, getString(R.string.qr_web_title), 16f, bold = true))
+        webQrImage = qrImageView()
+        qrCard.addView(qrPlate(webQrImage!!))
+        qrCard.addView(Glass.label(this, getString(R.string.qr_web_hint), 13f, secondary = true))
+        col.addView(qrCard)
+        refreshQrImages(ips)
 
         val webCard = Glass.card(this)
         webCard.addView(Glass.label(this, getString(R.string.web_title), 16f, bold = true))
@@ -363,6 +439,7 @@ class MainActivity : Activity() {
     // ---------------- dynamic refresh ----------------
     private fun refreshDynamic() {
         stagedContainer?.let { fillStaged(it) }
+        scannedContainer?.let { fillScanned(it) }
         peersContainer?.let { fillPeers(it) }
         tasksContainer?.let { fillTasks(it) }
         historyContainer?.let { fillHistory(it) }
@@ -387,6 +464,69 @@ class MainActivity : Activity() {
             })
             container.addView(row)
         }
+    }
+
+    private fun fillScanned(container: LinearLayout) {
+        container.removeAllViews()
+        val peer = AppCore.scannedPeer ?: return
+        val name = peer.name.ifBlank { peer.primaryHost }
+        val card = Glass.card(this)
+        card.addView(Glass.label(this, getString(R.string.qr_scanned_card_title), 16f, bold = true))
+        card.addView(Glass.label(this, "📷 $name · ${peer.primaryHost}", 14f))
+        val row = Glass.row(this)
+        row.addView(Glass.capsuleButton(this, getString(R.string.send_to_peer, name)) {
+            if (AppCore.staged.isEmpty()) {
+                toast(getString(R.string.need_files))
+            } else {
+                AppCore.sendStagedToMersal(peer.primaryHost, peer.code)
+                AppCore.scannedPeer = null
+                showTab(2)
+            }
+        })
+        row.addView(Glass.capsuleButton(this, "✕") {
+            AppCore.scannedPeer = null
+            refreshDynamic()
+        })
+        card.addView(row)
+        container.addView(card)
+    }
+
+    /** Handles raw text coming back from the QR scanner (Mersal payload or foreign QR). */
+    private fun handleQrText(text: String) {
+        val parsed = QrPayload.parse(text)
+        if (parsed != null) {
+            val name = parsed.name.ifBlank { parsed.primaryHost }
+            if (AppCore.staged.isNotEmpty()) {
+                AppCore.sendStagedToMersal(parsed.primaryHost, parsed.code)
+                showTab(2)
+            } else {
+                AppCore.scannedPeer = parsed
+                toast(getString(R.string.qr_scanned_peer, name))
+                refreshDynamic()
+            }
+            return
+        }
+        // Foreign QR: show the content, offer copy, and open when it is a web link.
+        val isUrl = text.startsWith("http://", ignoreCase = true) || text.startsWith("https://", ignoreCase = true)
+        val builder = AlertDialog.Builder(this)
+            .setTitle(R.string.qr_foreign_title)
+            .setMessage(text)
+            .setPositiveButton(R.string.qr_close, null)
+            .setNeutralButton(R.string.qr_copy) { _, _ ->
+                val cm = getSystemService(ClipboardManager::class.java)
+                cm?.setPrimaryClip(ClipData.newPlainText("qr", text))
+                toast(getString(R.string.qr_copied))
+            }
+        if (isUrl) {
+            builder.setNegativeButton(R.string.qr_open) { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(text)))
+                } catch (e: Exception) {
+                    toast(getString(R.string.error_share_no_app))
+                }
+            }
+        }
+        builder.show()
     }
 
     private fun fillPeers(container: LinearLayout) {
@@ -425,6 +565,16 @@ class MainActivity : Activity() {
             card.addView(Glass.label(this, getString(R.string.transfers_empty), 14f, secondary = true))
             container.addView(card)
             return
+        }
+        if (AppCore.tasks.any { !it.state.isTerminal() }) {
+            val stopAllCard = Glass.card(this)
+            stopAllCard.addView(Glass.primaryButton(this, getString(R.string.stop_all)) {
+                for (t in AppCore.tasks) {
+                    if (!t.state.isTerminal()) t.cancelRequested = true
+                }
+                refreshDynamic()
+            })
+            container.addView(stopAllCard)
         }
         for (task in ArrayList(AppCore.tasks)) {
             val card = Glass.card(this)
@@ -567,6 +717,10 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK || data == null) return
         when (requestCode) {
+            REQ_QR_SCAN -> {
+                val text = data.getStringExtra(QrScannerActivity.EXTRA_TEXT) ?: return
+                handleQrText(text)
+            }
             REQ_PICK_FILES -> {
                 val uris = ArrayList<Uri>()
                 data.clipData?.let { clip -> for (i in 0 until clip.itemCount) clip.getItemAt(i).uri?.let { uris.add(it) } }
@@ -681,5 +835,6 @@ class MainActivity : Activity() {
         private const val REQ_PICK_FOLDER = 1002
         private const val REQ_DEST_FOLDER = 1003
         private const val REQ_WEB_SHARE = 1004
+        private const val REQ_QR_SCAN = 1005
     }
 }

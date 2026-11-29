@@ -131,3 +131,56 @@ Ahmed's screen recording (Infinix, Android 14): tap the Mersal icon → system s
 The incident was appended to `~/workspace/custom-skills/github_android_apk_builds/APK-ERROR-CHECKLIST.md` §(ز) as a rule + incident + date (Mersal v1.0.0, 2026-11-29), per the checklist's own living-document rule.
 
 **On-device verdict is Ahmed's step**: install v1.0.1 over v1.0.0 and confirm the app opens to the Send screen and the receiving notification appears.
+
+---
+
+# v1.0.2 — QR codes, real STOP controls, AI logo (2026-11-29)
+
+**Result: BUILD SUCCESSFUL — tests 46/46 — final signed APK at `~/workspace/mersal-app/Mersal-v1.0.2.apk`.** Local work only; GitHub upload/release is the parent step with Ahmed present. (Ahmed's on-device use of v1.0.1 confirmed it opens and its service runs — his two requests below come from that use.)
+
+## 1) QR codes — both directions
+
+**Payload format (v1), implemented in pure-Kotlin `core/QrPayload.kt` (no Android imports, unit-tested):**
+```
+mersal://connect?v=1&host=<ip>[,<ip>...]&port=53315&code=<6-digit code>&name=<url-encoded device name>
+```
+`host` is a comma-separated list: the v1 writer emits exactly one address (the primary LAN IPv4) and the parser accepts a list, so future versions can advertise several interfaces without breaking old scanners. `name` is form-url-encoded UTF-8 (Arabic device names round-trip — tested). Parsing is strict where it matters: wrong scheme, missing/blank host, missing/blank code, or a port that is not an integer in 1..65535 all reject the payload; unknown extra params are ignored.
+
+**Receive side (show):** the Receive page gained a glass QR card with two codes, regenerated locally with ZXing (`core/QrEncoder.kt` → `ui/QrRender.kt`):
+- **«الاتصال برمز مِرسال»** — the connect payload above (current IP + `Protocol.PORT` + the live receive code + device name). It regenerates when the user taps «كود جديد».
+- **«رمز صفحة الويب»** — `http://<ip>:53318/?pin=<webPin>`. Verified against `WebServer.kt` before encoding: `WebShareServer.authorized()` accepts the PIN as the `?pin=` query parameter (and then sets the session cookie), so the param is real, not invented.
+- Scannability choice, deliberate: the QR bitmap itself is pure black-on-white on a white rounded plate (`drawable/qr_white.xml`) inside the glass card — the glass styling stops at the plate, because tinted/low-contrast codes fail scanners.
+
+**Send side (scan):** a «📷 مسح QR» capsule on the Send page opens `ui/QrScannerActivity.kt` (a pushed activity — bottom navigation stays at 4 tabs):
+- Camera2 preview + `ImageReader` YUV_420_888 frames decoded on the camera thread with ZXing `QRCodeReader` (normal + inverted luminance attempts; strided Y planes are repacked pixel-by-pixel). CAMERA permission is requested only when the scanner opens; denial shows a message and closes the screen. Manifest gained `CAMERA` + `<uses-feature android.hardware.camera android:required="false"/>`.
+- A «🖼 المعرض» button decodes a QR from a gallery image (SAF picker → Bitmap → `RGBLuminanceSource`, downscaled to ≤1600px) with the same result handling; «لم يُعثر على رمز QR» when none is found.
+- On a Mersal payload: if files are staged, the send starts immediately via the exact discovered-peer path (`AppCore.sendStagedToMersal(host, code)`) and the UI jumps to Transfers. If nothing is staged, the peer is remembered (`AppCore.scannedPeer`), a «جهاز تم مسحه» card appears on the Send page with an «إرسال إلى <name>» action, and a toast says «تم مسح … — اختر الملفات».
+- Foreign QRs never crash anything: a dialog shows the raw text with «نسخ» (clipboard) and, for http(s) links, «فتح الرابط».
+
+**Dependency:** `com.google.zxing:core:3.5.3` added as the only new dependency. It resolved from Maven Central through the project's proxy path on the first build (the successful 4m 12s build is the verification — no fallback was needed).
+
+## 2) STOP controls (Ahmed's report from v1.0.1: the service notification outlived the app)
+
+- **Notification «إيقاف» action:** every TransferService notification (idle and mid-transfer) now carries a Stop action → `PendingIntent.getService` with the explicit `ACTION_STOP` intent. `onStartCommand` handles it as a FULL stop: `receivingEnabled=false` (no auto-restart on next launch), `stopEngines()`, updater thread stopped, `stopForeground(STOP_FOREGROUND_REMOVE)`, `stopSelf()` — the notification actually disappears.
+- **In-app stop button:** the Receive page toggle card gained a full-width primary button «إيقاف الاستقبال والخدمة» doing the same full stop (`receivingEnabled=false` + `stopService` + `stopEngines`) and rebuilding the page so the toggle/label show the stopped state. The pre-existing toggle-OFF path was re-verified: it already called `stopService` + `stopEngines`, and `TransferService.onDestroy` now also removes the foreground notification (`stopForeground(STOP_FOREGROUND_REMOVE)`, boolean form below API 24), so no exit path leaves a zombie notification.
+- **Per-transfer stop, both directions + «إيقاف الكل»:** the Transfers page shows a «إيقاف الكل» button whenever any task is non-terminal (sets `cancelRequested` on all of them), and the existing per-task cancel button was verified present for RECEIVE tasks too (it is direction-agnostic in `fillTasks`). The engine wiring behind it, per path:
+  - Mersal SEND — already wired (checked between files + in the catch). Unchanged.
+  - Mersal RECEIVE — **was NOT wired; now wired**: the server loop checks `cancelRequested` between files, and the `file_start` progress hook throws mid-file when the flag is set; the handler's catch now maps that to CANCELLED (not FAILED), the socket closes in `finally`, and **the partial `.part` file is kept on disk** so a later send resumes from it.
+  - LocalSend SEND — already wired (per-file check + catch). Unchanged.
+  - LocalSend RECEIVE — **was NOT wired; now wired**: the upload read loop checks the session task's flag per 64 KB chunk; on cancel it stops reading, answers 409, marks the task CANCELLED, never publishes — the partial `.part` stays. A peer-initiated `/cancel` now also marks the tracked task CANCELLED instead of silently dropping it.
+  - Web-layer uploads — **honestly not cancellable from the Transfers page**: browser uploads are not tracked as transfer tasks at all (the server reads the whole body, then publishes and records history), so there is no task to cancel. They end when the browser finishes or disconnects. Documented, not faked.
+
+## 3) Launcher logo — AI artwork replaces the vector icon (Ahmed's direct suggestion)
+
+Source: `icon-source/media-generation-mersal-logo-0-*.webp` (1600×1600, glass paper plane + circular exchange arrow, blue→violet on dark navy). Treatment, measured rather than eyeballed: the artwork's rounded corners sit on pure black; a pixel scan showed the suggested ~112% zoom still leaves 12,009 pure-black pixels in frame, and the first fully clean centered crop is at 83% of the side — the shipped crop is **82% (1312×1312, offset 144)** with **zero** near-black pixels, i.e. truly full-bleed. From that master: legacy `ic_launcher.png` + `ic_launcher_round.png` at mdpi 48 / hdpi 72 / xhdpi 96 / xxhdpi 144 / xxxhdpi 192, and an adaptive icon — foreground = the full-bleed artwork bitmap (`drawable-nodpi/ic_launcher_art.png`, 432×432), background = the artwork's own navy `#070B16` (the old gradient `ic_launcher_background.xml` was replaced with that solid; the old vector `ic_launcher_foreground.xml` was deleted). The notification small icon stays the monochrome `ic_stat_mersal` vector, which is the correct form for the status bar. Verified from the final APK: badging icon resolves to the anydpi adaptive XML whose packaged form points foreground→`drawable/ic_launcher_art` and background→`drawable/ic_launcher_background`; the resource table carries `mipmap/ic_launcher` + `ic_launcher_round` in all densities; extracted packaged PNGs (432 art + 192 xxxhdpi) have artwork-navy corners — no black, no old gradient.
+
+## Build & verification
+
+- `bash run-local-build.sh` twice: first pass (QR + STOP code) **BUILD SUCCESSFUL in 4m 12s**; second pass after the icon swap **BUILD SUCCESSFUL in 3m 5s**.
+- **Tests: 46/46 passing** (36 from v1.0.1 + 9 new `QrTest` — payload round-trips incl. Arabic name and multi-host list, wrong-scheme/missing-code/bad-port/missing-host rejection, matrix size + non-blank check, full ZXing decode round-trip of a generated QR — + 1 new `ManifestGuardTest` pinning CAMERA permission, optional-camera feature, and the scanner activity declaration).
+- Repackaged with the exact XOS recipe: AGP `app-release.apk` → `zipalign -p 4096` (pre-sign check OK) → manual `apksigner sign` with the SAME fixed keystore (`signing/mersal.keystore`, CN=Mersal), v1+v2+v3 enabled.
+- Verified FROM THE FINAL APK: applicationId `com.ahmed.mersal`, **versionName 1.0.2 / versionCode 3**, minSdk 26 / targetSdk 35; signer cert SHA-256 `7C:EE:E5:89:6C:E8:96:F1:A4:AC:98:23:25:62:D8:D6:69:31:EF:19:29:1B:78:7F:7D:B1:B6:07:90:9E:E1:95` — **identical to v1.0.0/v1.0.1**, so it installs over them; signature profile v2=true, v3=true, v1=false (same reference profile as before, per checklist rule); the APK permission list includes `android.permission.CAMERA`; `zipalign -c 4` OK; `unzip -t` clean.
+- **Final APK: `Mersal-v1.0.2.apk` — 2,591,028 bytes** (growth vs v1.0.1 = ZXing core + the PNG icon set), **file SHA-256 `79092f5ff60146e21d7f81c2ebe53b93dc6294c1b6b08c5e84dbdf35cf656eb9`**.
+- No new build incident occurred (both builds green first try), so APK-ERROR-CHECKLIST.md was not modified, per its own rule.
+
+**On-device verdict is Ahmed's step**: install v1.0.2 over v1.0.1 — check the new launcher logo, scan the Receive-page QRs from a second phone (and scan one back), and confirm «إيقاف» in the notification removes it and stops receiving.
