@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Mersal · مِرسال</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 16px 64px;line-height:1.65;color:#1c1c1e;background:#fff}
+h1{font-size:1.7rem} h2{font-size:1.15rem;margin-top:2em}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}
+code{font-size:.88em}
+.ar{direction:rtl;text-align:right;border-top:2px solid #ddd;margin-top:3em;padding-top:1em}
+.meta{color:#555;font-size:.92rem}
+</style>
+</head>
+<body>
+<h1>Privacy Policy — Mersal · مِرسال</h1>
+<p class="meta"><strong>Effective date:</strong> 2026-11-29<br>
+<strong>Developer:</strong> Ahmed Hamada<br>
+<strong>Contact:</strong> 01080256019ahmed@gmail.com<br>
+<strong>App:</strong> Mersal (package <code>com.ahmed.mersal</code>)</p>
+
+<h2>The short version</h2>
+<p>Mersal transfers files directly between devices on your local network. It has <strong>no servers, no accounts, no ads, no analytics, and no tracking</strong>. No file, file name, or personal data is ever sent to the developer or to any third party.</p>
+
+<h2>What the app does with data</h2>
+<ul>
+<li><strong>Files you send and receive</strong> travel directly between the two devices over your local Wi-Fi network (or one device's hotspot). They never pass through any external server — the developer operates no servers at all.</li>
+<li><strong>Transfer history</strong> (what you sent/received, with the other device) is stored only on your own device, inside the app.</li>
+<li><strong>Settings</strong> are stored only on your device.</li>
+<li>The app contains <strong>no advertising SDKs, no analytics libraries, and no crash-reporting services</strong>.</li>
+</ul>
+
+<h2>Permissions — and why each one is requested</h2>
+<table>
+<tr><th>Permission</th><th>Why</th></tr>
+<tr><td><code>INTERNET</code></td><td>Used <strong>only</strong> to reach devices on your local network (and to run the built-in local web page for devices without the app). Mersal does not contact any internet server.</td></tr>
+<tr><td><code>ACCESS_NETWORK_STATE</code>, <code>ACCESS_WIFI_STATE</code></td><td>To detect the local network connection and your device's local address for transfers and discovery.</td></tr>
+<tr><td><code>CHANGE_WIFI_MULTICAST_STATE</code></td><td>To discover nearby devices on the local network (UDP/multicast announcements).</td></tr>
+<tr><td><code>NEARBY_WIFI_DEVICES</code></td><td>To discover nearby devices on Android 13 and above.</td></tr>
+<tr><td><code>ACCESS_FINE_LOCATION</code> (Android 12 and below only, <code>maxSdkVersion=32</code>)</td><td>An older Android system requirement for Wi-Fi discovery. Mersal does <strong>not</strong> determine or use your location.</td></tr>
+<tr><td><code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_DATA_SYNC</code></td><td>To keep an ongoing transfer alive with a visible notification (dataSync foreground service).</td></tr>
+<tr><td><code>POST_NOTIFICATIONS</code></td><td>To show transfer progress and the Stop button in the notification.</td></tr>
+<tr><td><code>QUERY_ALL_PACKAGES</code></td><td>Only so that, <strong>at your request</strong>, the app can list your installed apps and let you send one of them as an APK file. The list is never transmitted anywhere.</td></tr>
+<tr><td><code>CAMERA</code></td><td>Only for scanning QR codes. It is requested at the moment you open the scanner — never at app launch. Photos are not stored or sent anywhere.</td></tr>
+</table>
+
+<p><strong>File access:</strong> Mersal requests <strong>no storage permission</strong>. You pick every file or folder yourself through the Android system file picker (SAF). Received files are saved to a "Mersal" folder in Downloads, or to a folder you choose in Settings.</p>
+
+<p><strong>Local web page:</strong> when you enable receiving, Mersal runs a small web server on your phone, reachable <strong>only from your local network</strong> and protected by a PIN that you can change. It is not reachable from the internet through the app itself.</p>
+
+<h2>Data sharing</h2>
+<p>None. There is nothing to share: no data is collected, so no data is sold, shared, or disclosed to anyone.</p>
+
+<h2>Children</h2>
+<p>Mersal is a general file-transfer utility and does not knowingly collect data from anyone, including children.</p>
+
+<h2>Changes to this policy</h2>
+<p>If a future version changes any of the above, this policy will be updated and dated before that version is published.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy: 01080256019ahmed@gmail.com</p>
+
+<div class="ar" lang="ar">
+<h2>سياسة الخصوصية — مِرسال (ملخص بالعربية)</h2>
+<p>مِرسال ينقل الملفات مباشرة بين الأجهزة على شبكتك المحلية. التطبيق <strong>ليس له خوادم، ولا حسابات، ولا إعلانات، ولا تحليلات، ولا أي تتبّع</strong>. لا يُرسَل أي ملف أو اسم ملف أو بيانات شخصية إلى المطوّر أو إلى أي طرف ثالث، أبدًا.</p>
+<p>سجلّ عمليات النقل وإعداداتك محفوظة على جهازك فقط. التطبيق لا يطلب إذن تخزين: أنت تختار كل ملف بنفسك من منتقي ملفات النظام. الكاميرا تُستخدم فقط لمسح أكواد QR عند فتح الماسح. للتواصل: 01080256019ahmed@gmail.com</p>
+</div>
+</body>
+</html>
